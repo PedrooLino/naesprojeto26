@@ -1,0 +1,177 @@
+{% extends "website/modelo.html" %}
+{# Titulo #}
+{% block titulo %}Dashboard — PharmaSys{% endblock %}
+{# Breadcrumb #}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+{# Conteudo #}
+{% block conteudo %}
+<div class="section-header mb-4">
+  <h2 class="section-title"><i class="bi bi-speedometer2"></i>Dashboard</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <a
+      href="{% url 'medicamento_novo' %}"
+      class="btn btn-primary btn-sm d-flex align-items-center gap-1"
+    >
+      <i class="bi bi-plus-lg"></i>Medicamento
+    </a>
+    <a
+      href="{% url 'produto_novo' %}"
+      class="btn btn-success btn-sm d-flex align-items-center gap-1"
+    >
+      <i class="bi bi-plus-lg"></i>Produto
+    </a>
+    <a
+      href="{% url 'laboratorio_novo' %}"
+      class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
+    >
+      <i class="bi bi-plus-lg"></i>Laboratório
+    </a>
+    <a
+      href="{% url 'distribuidora_novo' %}"
+      class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1"
+    >
+      <i class="bi bi-plus-lg"></i>Distribuidora
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'medicamento_listar' %}" class="text-decoration-none">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="bi bi-capsule"></i></div>
+        <div>
+          <div class="kpi-value">{{ total_med }}</div>
+          <div class="kpi-label">Medicamentos</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'produto_listar' %}" class="text-decoration-none">
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="bi bi-box-seam"></i></div>
+        <div>
+          <div class="kpi-value">{{ total_prod }}</div>
+          <div class="kpi-label">Produtos</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'laboratorio_listar' %}" class="text-decoration-none">
+      <div class="kpi-card">
+        <div class="kpi-icon yellow"><i class="bi bi-building"></i></div>
+        <div>
+          <div class="kpi-value">{{ total_lab }}</div>
+          <div class="kpi-label">Laboratórios</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'distribuidora_listar' %}" class="text-decoration-none">
+      <div class="kpi-card">
+        <div class="kpi-icon pink"><i class="bi bi-truck"></i></div>
+        <div>
+          <div class="kpi-value">{{ total_dist }}</div>
+          <div class="kpi-label">Distribuidoras</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="card-title"><i class="bi bi-exclamation-triangle me-2" style="color: var(--clr-warning)"></i>Validade: vencidos e próximos 30 dias</span>
+    <a href="{% url 'medicamento_listar' %}?situacao=a_vencer" class="btn btn-sm btn-outline-primary">Ver todos</a>
+  </div>
+  <div class="card-body p-0">
+    {% if meds_alerta %}
+    <table class="table table-pharma mb-0">
+      <thead><tr><th>Medicamento</th><th>Lote</th><th>Laboratório</th><th>Validade</th></tr></thead>
+      <tbody>
+        {% for m in meds_alerta %}
+        <tr>
+          <td><a href="{% url 'medicamento_detalhe' m.pk %}" class="text-decoration-none"><strong>{{ m.nome }}</strong></a></td>
+          <td>{{ m.lote }}</td>
+          <td>{{ m.laboratorio }}</td>
+          <td>{{ m.data_validade|date:"d/m/Y" }}
+            {% if m.data_validade < hoje %}<span class="badge bg-danger ms-1">Vencido</span>{% else %}<span class="badge bg-warning text-dark ms-1">Vence em breve</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted text-center py-3 mb-0"><i class="bi bi-check-circle me-1"></i>Nenhum medicamento vencido ou vencendo nos próximos 30 dias.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">
+    <span class="card-title">
+      <i
+        class="bi bi-lightning-charge me-2"
+        style="color: var(--clr-primary)"
+      ></i
+      >Acesso Rápido
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'medicamento_listar' %}"
+          class="btn btn-outline-primary w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-capsule fs-5"></i><span>Ver Medicamentos</span>
+        </a>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'produto_listar' %}"
+          class="btn btn-outline-success w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-box-seam fs-5"></i><span>Ver Produtos</span>
+        </a>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'laboratorio_listar' %}"
+          class="btn btn-outline-secondary w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-building fs-5"></i><span>Ver Laboratórios</span>
+        </a>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'distribuidora_listar' %}"
+          class="btn btn-outline-secondary w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-truck fs-5"></i><span>Ver Distribuidoras</span>
+        </a>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'assistente:conversa' %}"
+          class="btn btn-primary w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-chat-dots fs-5"></i><span>Perguntar ao Assistente</span>
+        </a>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <a
+          href="{% url 'farmacia_listar' %}"
+          class="btn btn-outline-secondary w-100 d-flex align-items-center gap-2"
+        >
+          <i class="bi bi-shop fs-5"></i><span>Ver Farmácias</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

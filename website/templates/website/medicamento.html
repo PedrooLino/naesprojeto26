@@ -1,0 +1,65 @@
+{% extends "website/modelo.html" %}
+
+{% block titulo %}Medicamentos — PharmaSys{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item active">Medicamentos</li>
+{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="section-title mb-0"><i class="bi bi-capsule"></i>Medicamentos</h2>
+  <a href="{% url 'medicamento_novo' %}" class="btn btn-primary d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i>Novo
+  </a>
+</div>
+
+{% include "website/_filtro.html" %}
+
+<div class="card shadow-sm">
+  <div class="card-body p-0 table-responsive">
+    <table class="table table-pharma mb-0">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Lote</th>
+          <th>Validade</th>
+          <th>Qtd</th>
+          <th>Controlado</th>
+          <th>Laboratório</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in meds %}
+        {% url 'medicamento_detalhe' m.pk as url_detalhe %}{% url 'medicamento_editar' m.pk as url_editar %}{% url 'medicamento_excluir' m.pk as url_excluir %}
+        <tr>
+          <td><a href="{{ url_detalhe }}" class="text-decoration-none"><strong>{{ m.nome }}</strong></a></td>
+          <td>{{ m.lote }}</td>
+          <td>{{ m.data_validade|date:"d/m/Y" }}{% if m.data_validade < hoje %} <span class="badge bg-danger ms-1">Vencido</span>{% endif %}</td>
+          <td>{{ m.quantidade }}</td>
+          <td>{% if m.controlado %}<span class="badge-s s-controlado"><i class="bi bi-exclamation-triangle me-1"></i>Sim</span>{% else %}<span class="badge-s s-ativo">Não</span>{% endif %}</td>
+          <td>{{ m.laboratorio }}</td>
+          <td class="text-center">{% include "website/_acoes.html" with obj=m %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="N          <th>Nome</th>
+          <th>Lote</th>
+          <th>Validade</th>
+          <th>Qtd</th>
+          <th>Controlado</th>
+          <th>Laboratório</th>
+" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            {% if filter.is_bound and filter.data %}Nenhum registro encontrado com esses filtros.
+            {% else %}Nenhum medicamento cadastrado. <a href="{% url 'medicamento_novo' %}">Cadastrar agora</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "website/_paginacao.html" %}
+{% endblock %}

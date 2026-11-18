@@ -1,0 +1,238 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block titulo %}PharmaSys{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables.net-bs5/2.1.8/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="{% static 'css/farma.css' %}" />
+
+    {% block extra_css %}{% endblock %}
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg fixed-top">
+      <div class="container-xl">
+
+        <a class="navbar-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}">
+          <i class="bi bi-capsule-pill" style="color: var(--clr-primary)"></i>
+          PharmaSys
+        </a>
+
+        <button class="navbar-toggler border-0 shadow-none" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu"
+                style="color: var(--clr-muted)">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav me-auto gap-1 py-2 py-lg-0">
+
+            {% if user.is_authenticated %}
+
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                   href="{% url 'dashboard' %}">
+                  <i class="bi bi-speedometer2"></i>Dashboard
+                </a>
+              </li>
+
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-plus-circle"></i>Cadastrar
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'medicamento_novo' %}"><i class="bi bi-capsule me-2" style="color: var(--clr-primary)"></i>Medicamento</a></li>
+                  <li><a class="dropdown-item" href="{% url 'produto_novo' %}"><i class="bi bi-box me-2" style="color: var(--clr-primary)"></i>Produto Diverso</a></li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li><a class="dropdown-item" href="{% url 'laboratorio_novo' %}"><i class="bi bi-building me-2" style="color: var(--clr-primary)"></i>Laboratório</a></li>
+                  <li><a class="dropdown-item" href="{% url 'distribuidora_novo' %}"><i class="bi bi-truck me-2" style="color: var(--clr-primary)"></i>Distribuidora</a></li>
+                  <li><a class="dropdown-item" href="{% url 'farmacia_novo' %}"><i class="bi bi-shop me-2" style="color: var(--clr-primary)"></i>Farmácia</a></li>
+                </ul>
+              </li>
+
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-list-ul"></i>Listar
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'farmacia_listar' %}"><i class="bi bi-shop me-2" style="color: var(--clr-primary)"></i>Farmácias</a></li>
+                  <li><a class="dropdown-item" href="{% url 'medicamento_listar' %}"><i class="bi bi-capsule me-2" style="color: var(--clr-primary)"></i>Medicamentos</a></li>
+                  <li><a class="dropdown-item" href="{% url 'produto_listar' %}"><i class="bi bi-box me-2" style="color: var(--clr-primary)"></i>Produtos Diversos</a></li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li><a class="dropdown-item" href="{% url 'laboratorio_listar' %}"><i class="bi bi-building me-2" style="color: var(--clr-primary)"></i>Laboratórios</a></li>
+                  <li><a class="dropdown-item" href="{% url 'distribuidora_listar' %}"><i class="bi bi-truck me-2" style="color: var(--clr-primary)"></i>Distribuidoras</a></li>
+                  {% if eh_admin %}
+                  <li><hr class="dropdown-divider" /></li>
+                  <li><a class="dropdown-item" href="{% url 'usuario_listar' %}"><i class="bi bi-people me-2" style="color: var(--clr-primary)"></i>Usuários</a></li>
+                  <li><a class="dropdown-item" href="{% url 'grupo_listar' %}"><i class="bi bi-shield-lock me-2" style="color: var(--clr-primary)"></i>Grupos</a></li>
+                  {% endif %}
+                </ul>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.app_name == 'assistente' %}active{% endif %}"
+                   href="{% url 'assistente:conversa' %}">
+                  <i class="bi bi-chat-dots"></i>Assistente
+                </a>
+              </li>
+
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle {% if request.resolver_match.app_name == 'ia' %}active{% endif %}"
+                   href="#" role="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-cpu"></i>IA
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'ia:meu_consumo' %}"><i class="bi bi-speedometer me-2" style="color: var(--clr-primary)"></i>Meu consumo</a></li>
+                  {% if eh_admin %}
+                  <li><hr class="dropdown-divider" /></li>
+                  <li><span class="dropdown-header">Gestão da IA</span></li>
+                  <li><a class="dropdown-item" href="{% url 'ia:requisicoes' %}"><i class="bi bi-list-check me-2" style="color: var(--clr-primary)"></i>Requisições</a></li>
+                  <li><a class="dropdown-item" href="{% url 'ia:usuarios' %}"><i class="bi bi-person-gear me-2" style="color: var(--clr-primary)"></i>IA por usuário</a></li>
+                  <li><a class="dropdown-item" href="{% url 'ia:configuracao' %}"><i class="bi bi-sliders me-2" style="color: var(--clr-primary)"></i>Configuração</a></li>
+                  {% endif %}
+                </ul>
+              </li>
+
+            {% else %}
+
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">
+                  <i class="bi bi-house"></i>Início
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'sobre' %}active{% endif %}" href="{% url 'sobre' %}">
+                  <i class="bi bi-info-circle"></i>Sobre
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'contato' %}active{% endif %}" href="{% url 'contato' %}">
+                  <i class="bi bi-envelope"></i>Contato
+                </a>
+              </li>
+
+            {% endif %}
+          </ul>
+
+          <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+            {% if user.is_authenticated %}
+              <div class="dropdown">
+                <a class="user-pill dropdown-toggle" role="button" data-bs-toggle="dropdown">
+                  <span class="avatar">{{ user.username|slice:":2"|upper }}</span>
+                  <span class="d-none d-sm-inline">{{ user.username }}</span>
+                  {% if eh_admin %}
+                    <span class="badge bg-warning text-dark ms-1" style="font-size:.65rem">Admin</span>
+                  {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                  <li><span class="dropdown-header">{{ user.get_full_name|default:user.username }}</span></li>
+                  <li><a class="dropdown-item" href="{% url 'ia:meu_consumo' %}"><i class="bi bi-speedometer me-2"></i>Meu consumo de IA</a></li>
+                  {% if eh_admin %}
+                  <li><a class="dropdown-item" href="{% url 'usuario_listar' %}"><i class="bi bi-people me-2"></i>Usuários</a></li>
+                  <li><a class="dropdown-item" href="{% url 'grupo_listar' %}"><i class="bi bi-shield-lock me-2"></i>Grupos</a></li>
+                  <li><hr class="dropdown-divider" /></li>
+                  {% endif %}
+                  <li>
+                    <a class="dropdown-item" href="{% url 'password_change' %}">
+                    <i class="bi bi-key me-2"></i>Alterar Senha
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <form method="POST" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger">
+                    <i class="bi bi-box-arrow-right me-2"></i>Sair
+                  </button>
+                </form>
+              </li>
+                </ul>
+              </div>
+            {% else %}
+              <a href="{% url 'login' %}" class="btn btn-primary btn-sm px-3">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Entrar
+              </a>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <div id="main-wrapper">
+
+      {% block hero %}{% endblock %}
+
+      {% if messages %}
+      <div class="toast-stack">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+          {% if message.tags == 'success' %}<i class="bi bi-check-circle me-1"></i>{% endif %}
+          {% if message.tags == 'danger'  %}<i class="bi bi-x-circle me-1"></i>{% endif %}
+          {% if message.tags == 'warning' %}<i class="bi bi-exclamation-triangle me-1"></i>{% endif %}
+          {% if message.tags == 'info'    %}<i class="bi bi-info-circle me-1"></i>{% endif %}
+          {{ message }}
+          <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <main id="page-content">
+        <div class="container-xl">
+          <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'index' %}{% endif %}">Início</a>
+              </li>
+              {% block breadcrumb %}{% endblock %}
+            </ol>
+          </nav>
+
+          {% block conteudo %}{% endblock %}
+        </div>
+      </main>
+
+      <footer>
+        <div class="container-xl d-flex align-items-center justify-content-between w-100">
+          <span>
+            <i class="bi bi-capsule-pill me-1" style="color: var(--clr-primary)"></i>
+            PharmaSys &copy; 2026 — Sistema de Gestão de Farmácia
+          </span>
+          <span class="d-none d-sm-inline">v1.0.0</span>
+        </div>
+      </footer>
+
+    </div>
+
+    {# jQuery + plugins (versões fixas). Inicializados em static/js/site.js #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    {# 1. jQuery Mask Plugin — máscaras de CNPJ e UF #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {# 2. Bootbox.js — confirmação em modal (exclusões, limpar conversa) #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+    {# 3. DataTables — busca/ordenação em tabelas sem paginação no servidor #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net/2.1.8/dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net-bs5/2.1.8/dataTables.bootstrap5.min.js"></script>
+    <script src="{% static 'js/site.js' %}"></script>
+    <script>
+      document.querySelectorAll(".toast-stack .alert").forEach(el => {
+        setTimeout(() => {
+          const a = bootstrap.Alert.getOrCreateInstance(el);
+          if (a) a.close();
+        }, 4000);
+      });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

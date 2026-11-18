@@ -1,0 +1,49 @@
+{% extends "website/modelo.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}{{ titulo }} — PharmaSys{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+{% endblock breadcrumb %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-md-{{ largura|default:"6" }}">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-gradient-primary py-3">
+        <h4 class="mb-0 text-center text-white stencil" style="font-size:1.4rem;">{{ titulo }}</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          {{ form|crispy }}
+
+          <div class="d-flex gap-2 mt-4">
+            {% if botao == "Sim, excluir!" %}
+              <div class="w-100">
+                <div class="alert alert-danger mb-4 text-center">
+                  <h5 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Atenção!</h5>
+                  <p class="mb-0">Deseja realmente excluir: <strong>{{ object }}</strong>?</p>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">
+                  <i class="bi bi-trash me-2"></i>{{ botao }}
+                </button>
+              </div>
+            {% else %}
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle me-2"></i>{{ botao }}
+              </button>
+            {% endif %}
+
+            <a href="#" class="btn btn-outline-secondary px-4" onclick="window.history.back()">
+              <i class="bi bi-x-circle me-2"></i>Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock conteudo %}

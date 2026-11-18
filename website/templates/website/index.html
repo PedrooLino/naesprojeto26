@@ -1,0 +1,128 @@
+{% extends "website/modelo.html" %}
+{% load static %}
+
+{% block titulo %}Início — PharmaSys{% endblock %}
+{% block hero %}
+<section class="hero py-5">
+  <div class="hero-noise"></div>
+  <div class="container py-5">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <span class="badge bg-petrol-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-3 d-inline-block" style="font-size:0.75rem">
+          <i class="bi bi-capsule-pill me-1"></i> PharmaSys
+        </span>
+        <h1 class="display-4 fw-display text-white mb-3">Gestão de Estoque<br /><span style="color:var(--petrol-lighter)">para farmácias</span></h1>
+        <p class="text-white-75 mb-4" style="max-width:560px; line-height:1.6">
+          Controle de medicamentos, validade, laboratórios e distribuidoras. Simplifique processos e mantenha a segurança dos produtos farmacêuticos.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'sobre' %}" class="btn btn-light fw-semibold px-4 rounded-2"><i class="bi bi-info-circle me-1"></i>Sobre o sistema</a>
+          <a href="{% url 'contato' %}" class="btn btn-auth px-4 rounded-2"><i class="bi bi-envelope me-1"></i>Fale conosco</a>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="card-petrol p-4 rounded-2xl text-center" style="background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08)">
+          <div style="font-size:3rem">💊</div>
+          <h5 class="fw-display text-white mt-3">Mantenha seu estoque em dia</h5>
+          <p class="mb-3" style="color: rgba(255,255,255,0.55); font-size:0.9rem">Registre entradas, saídas, e receba visibilidade sobre produtos vencidos ou controlados.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock hero %}
+
+{% block conteudo %}
+
+<!-- Recursos principais -->
+<section id="recursos" class="py-5 bg-surface-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-display mb-2">Recursos Principais</h2>
+      <p class="text-secondary">Ferramentas essenciais para a gestão de estoque farmacêutico.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card-petrol p-4 h-100 text-center">
+          <div class="feature-icon bg-petrol-subtle text-primary mx-auto mb-3">
+            <i class="bi bi-capsule"></i>
+          </div>
+          <h5 class="fw-display mb-2">Cadastro de Medicamentos</h5>
+          <p class="text-secondary mb-3" style="font-size: 0.875rem">Registre medicamentos com lote, validade e controle de quantidades.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-petrol p-4 h-100 text-center">
+          <div class="feature-icon mx-auto mb-3 rounded-xl" style="background:#e5f6ef; color:var(--cp-success)">
+            <i class="bi bi-building"></i>
+          </div>
+          <h5 class="fw-display mb-2">Laboratórios & Distribuidoras</h5>
+          <p class="text-secondary mb-3" style="font-size:0.875rem">Associe produtos a fornecedores e mantenha histórico das entradas.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-petrol p-4 h-100 text-center">
+          <div class="feature-icon mx-auto mb-3 rounded-xl" style="background:#e8f1fb; color:var(--cp-info)">
+            <i class="bi bi-calendar-event"></i>
+          </div>
+          <h5 class="fw-display mb-2">Controle de Validade</h5>
+          <p class="text-secondary mb-3" style="font-size:0.875rem">Identifique produtos vencidos e gere alertas para reposição.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Como funciona -->
+<section class="py-5 bg-surface">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-display mb-2">Como funciona?</h2>
+      <p class="text-secondary">Em três passos simples você organiza seu estoque farmacêutico.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="d-flex gap-3">
+          <div class="feature-icon bg-petrol-subtle text-primary flex-shrink-0" style="font-weight:800; font-size:1.1rem">1</div>
+          <div>
+            <h5 class="fw-display mb-1">Cadastre seu estabelecimento</h5>
+            <p class="text-secondary mb-0" style="font-size:0.9rem; line-height:1.7">Crie usuários e defina perfis de acesso para equipe farmacêutica.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="d-flex gap-3">
+          <div class="feature-icon bg-petrol-subtle text-primary flex-shrink-0" style="font-weight:800; font-size:1.1rem">2</div>
+          <div>
+            <h5 class="fw-display mb-1">Registre produtos</h5>
+            <p class="text-secondary mb-0" style="font-size:0.9rem; line-height:1.7">Adicione medicamentos e produtos diversos com lote, validade e fornecedor.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="d-flex gap-3">
+          <div class="feature-icon bg-petrol-subtle text-primary flex-shrink-0" style="font-weight:800; font-size:1.1rem">3</div>
+          <div>
+            <h5 class="fw-display mb-1">Monitore o estoque</h5>
+            <p class="text-secondary mb-0" style="font-size:0.9rem; line-height:1.7">Visualize níveis, produtos vencidos e gere relatórios para tomada de decisão.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5 bg-petrol">
+  <div class="container text-center py-3">
+    <h2 class="fw-display text-white mb-3">Pronto para organizar seu estoque?</h2>
+    <p class="mb-4 text-white-75" style="max-width:500px; margin:0 auto 1.5rem">Comece a cadastrar produtos e garanta conformidade com normas sanitárias e segurança do paciente.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{% url 'contato' %}" class="btn btn-light fw-semibold px-4 rounded-2"><i class="bi bi-envelope me-1"></i>Entrar em contato</a>
+      <a href="{% url 'sobre' %}" class="btn btn-auth px-4 rounded-2"><i class="bi bi-info-circle me-1"></i>Saiba mais</a>
+    </div>
+  </div>
+</section>
+
+{% endblock conteudo %}

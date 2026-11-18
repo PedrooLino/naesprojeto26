@@ -1,0 +1,62 @@
+{% extends "website/modelo.html" %}
+
+{% block titulo %}Farmácias — PharmaSys{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item active">Farmácias</li>
+{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="section-title mb-0"><i class="bi bi-shop"></i>Farmácias</h2>
+  <a href="{% url 'farmacia_novo' %}" class="btn btn-primary d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i>Nova
+  </a>
+</div>
+
+{% include "website/_filtro.html" %}
+
+<div class="card shadow-sm">
+  <div class="card-body p-0 table-responsive">
+    <table class="table table-pharma mb-0">
+      <thead>
+        <tr>
+          <th>Proprietário</th>
+          <th>Cidade</th>
+          <th>UF</th>
+          <th>CNPJ</th>
+          <th>Grupo</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in farmacias %}
+        {% url 'farmacia_detalhe' f.pk as url_detalhe %}{% url 'farmacia_editar' f.pk as url_editar %}{% url 'farmacia_excluir' f.pk as url_excluir %}
+        <tr>
+          <td><a href="{{ url_detalhe }}" class="text-decoration-none"><strong>{{ f.nome_proprietario }}</strong></a></td>
+          <td>{{ f.cidade }}</td>
+          <td>{{ f.estado }}</td>
+          <td>{{ f.cnpj|default:"—" }}</td>
+          <td>{{ f.grupo|default:"—" }}</td>
+          <td class="text-center">{% include "website/_acoes.html" with obj=f %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="N          <th>Proprietário</th>
+          <th>Cidade</th>
+          <th>UF</th>
+          <th>CNPJ</th>
+          <th>Grupo</th>
+" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            {% if filter.is_bound and filter.data %}Nenhum registro encontrado com esses filtros.
+            {% else %}Nenhuma farmácia cadastrada. <a href="{% url 'farmacia_novo' %}">Cadastrar agora</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "website/_paginacao.html" %}
+{% endblock %}

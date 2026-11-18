@@ -1,0 +1,76 @@
+{% extends "website/modelo.html" %}
+
+{% block titulo %}Usuários — PharmaSys{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item active">Usuários</li>
+{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="section-title mb-0"><i class="bi bi-people"></i>Usuários</h2>
+  <a href="{% url 'usuario_novo' %}" class="btn btn-primary d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i>Novo
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-pharma mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuário</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Grupos</th>
+          <th>Admin</th>
+          <th>Ativo</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>{{ u.pk }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">{{ u.username|slice:":2"|upper }}</span>
+              <strong>{{ u.username }}</strong>
+            </div>
+          </td>
+          <td>{{ u.get_full_name|default:"—" }}</td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>{% for g in u.groups.all %}<span class="badge bg-light text-dark border me-1">{{ g.name }}</span>{% empty %}<span style="color:var(--clr-muted)">—</span>{% endfor %}</td>
+          <td>
+            {% if u.is_staff %}
+              <span class="badge-s s-ativo"><i class="bi bi-shield-check me-1"></i>Sim</span>
+            {% else %}
+              <span style="color:var(--clr-muted)">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge-s s-ativo"><i class="bi bi-check-circle me-1"></i>Ativo</span>
+            {% else %}
+              <span class="badge-s s-inativo"><i class="bi bi-x-circle me-1"></i>Inativo</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% url 'usuario_detalhe' u.pk as url_detalhe %}{% url 'usuario_editar' u.pk as url_editar %}{% url 'usuario_excluir' u.pk as url_excluir %}
+            {% if u != request.user %}{% include "website/_acoes.html" with obj=u %}{% else %}<a href="{{ url_editar }}" class="btn btn-link btn-sm text-muted p-0" title="Editar"><i class="bi bi-pencil"></i></a>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhum usuário encontrado.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "website/_paginacao.html" %}
+{% endblock %}

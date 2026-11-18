@@ -1,0 +1,56 @@
+{% extends "website/modelo.html" %}
+
+{% block titulo %}Laboratórios — PharmaSys{% endblock %}
+
+{% block breadcrumb %}
+  <li class="breadcrumb-item active">Laboratórios</li>
+{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="section-title mb-0"><i class="bi bi-building"></i>Laboratórios</h2>
+  <a href="{% url 'laboratorio_novo' %}" class="btn btn-primary d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i>Novo
+  </a>
+</div>
+
+{% include "website/_filtro.html" %}
+
+<div class="card shadow-sm">
+  <div class="card-body p-0 table-responsive">
+    <table class="table table-pharma mb-0">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Cadastrado em</th>
+          <th>Status</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in labs %}
+        {% url 'laboratorio_detalhe' l.pk as url_detalhe %}{% url 'laboratorio_editar' l.pk as url_editar %}{% url 'laboratorio_excluir' l.pk as url_excluir %}
+        <tr>
+          <td><a href="{{ url_detalhe }}" class="text-decoration-none"><strong>{{ l.nome }}</strong></a></td>
+          <td>{{ l.cadastrado_em|date:"d/m/Y" }}</td>
+          <td>{% if l.ativo %}<span class="badge-s s-ativo"><i class="bi bi-check-circle me-1"></i>Ativo</span>{% else %}<span class="badge-s s-inativo"><i class="bi bi-x-circle me-1"></i>Inativo</span>{% endif %}</td>
+          <td class="text-center">{% include "website/_acoes.html" with obj=l %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="N          <th>Nome</th>
+          <th>Cadastrado em</th>
+          <th>Status</th>
+" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            {% if filter.is_bound and filter.data %}Nenhum registro encontrado com esses filtros.
+            {% else %}Nenhum laboratório cadastrado. <a href="{% url 'laboratorio_novo' %}">Cadastrar agora</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "website/_paginacao.html" %}
+{% endblock %}
