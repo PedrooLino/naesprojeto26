@@ -1,27 +1,28 @@
 from django.contrib import admin
 
-from .models import Distribuidora, Farmacia, Laboratorio, Medicamento, ProdutoDiverso
+from .models import Alimento, CentroDistribuicao, Fabricante, Fornecedor, ProdutoDiverso
 
 
-@admin.register(Laboratorio)
-class LaboratorioAdmin(admin.ModelAdmin):
+@admin.register(Fabricante)
+class FabricanteAdmin(admin.ModelAdmin):
     list_display = ['nome', 'ativo', 'cadastrado_por', 'cadastrado_em']
     list_select_related = ['cadastrado_por']
     search_fields = ['nome']
 
 
-@admin.register(Distribuidora)
-class DistribuidoraAdmin(admin.ModelAdmin):
+@admin.register(Fornecedor)
+class FornecedorAdmin(admin.ModelAdmin):
     list_display = ['nome', 'cnpj', 'ativo', 'cadastrado_por']
     list_select_related = ['cadastrado_por']
     search_fields = ['nome', 'cnpj']
 
 
-@admin.register(Medicamento)
-class MedicamentoAdmin(admin.ModelAdmin):
-    list_display = ['nome', 'lote', 'data_validade', 'controlado', 'laboratorio', 'cadastrado_por']
-    list_select_related = ['laboratorio', 'cadastrado_por']
-    list_filter = ['controlado']
+@admin.register(Alimento)
+class AlimentoAdmin(admin.ModelAdmin):
+    list_display = ['nome', 'categoria', 'lote', 'quantidade', 'unidade', 'data_validade',
+                    'refrigerado', 'fabricante', 'cadastrado_por']
+    list_select_related = ['fabricante', 'cadastrado_por']
+    list_filter = ['categoria', 'refrigerado']
     search_fields = ['nome', 'lote']
 
 
@@ -32,7 +33,7 @@ class ProdutoDiversoAdmin(admin.ModelAdmin):
     search_fields = ['nome', 'categoria']
 
 
-@admin.register(Farmacia)
-class FarmaciaAdmin(admin.ModelAdmin):
-    list_display = ['nome_proprietario', 'cidade', 'estado', 'cnpj', 'cadastrado_por']
+@admin.register(CentroDistribuicao)
+class CentroDistribuicaoAdmin(admin.ModelAdmin):
+    list_display = ['responsavel', 'cidade', 'estado', 'cnpj', 'cadastrado_por']
     list_select_related = ['cadastrado_por']
