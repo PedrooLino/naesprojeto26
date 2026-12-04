@@ -1,10 +1,10 @@
-"""Views do PharmaSys (dashboard e CRUDs).
+"""Views do sistema da distribuidora de alimentos (dashboard e CRUDs).
 
-Segurança por dono: Laboratório, Distribuidora, Medicamento, Produto Diverso
-e Farmácia pertencem a quem os cadastrou (``cadastrado_por``). A fronteira é
-o ``get_queryset()`` filtrado pelo usuário logado (``DonoQuerysetMixin``):
-registro de outra pessoa dá 404 em detalhe, edição e exclusão, e não aparece
-nas listagens — inclusive para staff.
+Segurança por dono: Fabricante, Fornecedor, Alimento, Produto Diverso e
+Centro de Distribuição pertencem a quem os cadastrou (``cadastrado_por``).
+A fronteira é o ``get_queryset()`` filtrado pelo usuário logado
+(``DonoQuerysetMixin``): registro de outra pessoa dá 404 em detalhe, edição e
+exclusão, e não aparece nas listagens — inclusive para staff.
 
 Mensagens: toda criação, alteração e exclusão usa o framework de mensagens
 (``MensagemCrudMixin``); exclusão bloqueada por registros ligados (PROTECT)
@@ -23,15 +23,12 @@ from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from django_filters.views import FilterView
 
-from .filters import (DistribuidoraFilter, FarmaciaFilter, LaboratorioFilter,
-                      MedicamentoFilter, ProdutoDiversoFilter)
-from .forms import (DistribuidoraForm, FarmaciaForm, FormDoUsuario, GrupoForm, LaboratorioForm,
-                    MedicamentoForm, ProdutoDiversoForm, UsuarioForm, UsuarioUpdateForm)
-from .models import Distribuidora, Farmacia, Laboratorio, Medicamento, ProdutoDiverso
+from .filters import (DIAS_A_VENCER, AlimentoFilter, CentroDistribuicaoFilter, FabricanteFilter,
+                      FornecedorFilter, ProdutoDiversoFilter)
+from .forms import (AlimentoForm, CentroDistribuicaoForm, FabricanteForm, FormDoUsuario,
+                    FornecedorForm, GrupoForm, ProdutoDiversoForm, UsuarioForm, UsuarioUpdateForm)
+from .models import Alimento, CentroDistribuicao, Fabricante, Fornecedor, ProdutoDiverso
 from .permissoes import AdminRequiredMixin
-
-# Mantido para compatibilidade com código antigo que importava este nome.
-GrupoRequeridoMixin = AdminRequiredMixin
 
 
 # ── Dashboard ────────────────────────────────────────────────────────────────
@@ -39,20 +36,22 @@ GrupoRequeridoMixin = AdminRequiredMixin
 @login_required(login_url='/login/')
 def dashboard(request):
     hoje = timezone.localdate()
-    meus_meds = Medicamento.objects.filter(cadastrado_por=request.user)
+    meus_alimentos = Alimento.objects.filter(cadastrado_por=request.user)
 
     return render(request, 'website/dashboard.html', {
-        'total_med':  meus_meds.count(),
+        'total_alim': meus_alimentos.count(),
         'total_prod': ProdutoDiverso.objects.filter(cadastrado_por=request.user).count(),
-        'total_lab':  Laboratorio.objects.filter(cadastrado_por=request.user).count(),
-        'total_dist': Distribuidora.objects.filter(cadastrado_por=request.user).count(),
-        # select_related: a tabela mostra o laboratório de cada medicamento;
+        'total_fab':  Fabricante.objects.filter(cadastrado_por=request.user).count(),
+        'total_forn': Fornecedor.objects.filter(cadastrado_por=request.user).count(),
+        'total_refrigerados': meus_alimentos.filter(refrigerado=True).count(),
+        # select_related: a tabela mostra o fabricante de cada alimento;
         # sem ele seria 1 consulta extra por linha (N+1).
-        'meds_alerta': (
-            meus_meds.select_related('laboratorio')
-            .filter(data_validade__lte=hoje + timedelta(days=30))
+        'alimentos_alerta': (
+            meus_alimentos.select_related('fabricante')
+            .filter(data_validade__lte=hoje + timedelta(days=DIAS_A_VENCER))
             .order_by('data_validade')[:5]
         ),
+        'dias_a_vencer': DIAS_A_VENCER,
         'hoje': hoje,
     })
 
@@ -84,7 +83,7 @@ class FormComUsuarioMixin:
 class MensagemCrudMixin:
     """Mensagem de sucesso no cadastro, na alteração e na exclusão."""
     acao = ''        # 'cadastrad', 'atualizad', 'excluíd'
-    genero = 'o'     # 'o' ou 'a' (ex.: "Distribuidora ... excluída")
+    genero = 'o'     # 'o' ou 'a' (ex.: "Categoria ... excluída")
 
     def get_success_message(self):
         nome = self.model._meta.verbose_name.capitalize()
@@ -165,120 +164,118 @@ class DonoDeleteView(DonoQuerysetMixin, MensagemCrudMixin, DeleteView):
             return redirect(self.get_success_url())
 
 
-# ── Laboratório ──────────────────────────────────────────────────────────────
+# ── Fabricante ───────────────────────────────────────────────────────────────
 
-class LaboratorioList(DonoListView):
-    model = Laboratorio
-    filterset_class = LaboratorioFilter
-    template_name = 'website/laboratorio.html'
-    context_object_name = 'labs'
-
-
-class LaboratorioDetail(DonoDetailView):
-    model = Laboratorio
-    url_base = 'laboratorio'
+class FabricanteList(DonoListView):
+    model = Fabricante
+    filterset_class = FabricanteFilter
+    template_name = 'website/fabricante.html'
+    context_object_name = 'fabs'
 
 
-class LaboratorioCreate(DonoCreateView):
-    model = Laboratorio
-    form_class = LaboratorioForm
-    success_url = reverse_lazy('laboratorio_listar')
-    extra_context = {'titulo': 'Novo Laboratório', 'botao': 'Criar Laboratório'}
+class FabricanteDetail(DonoDetailView):
+    model = Fabricante
+    url_base = 'fabricante'
 
 
-class LaboratorioUpdate(DonoUpdateView):
-    model = Laboratorio
-    form_class = LaboratorioForm
-    success_url = reverse_lazy('laboratorio_listar')
-    extra_context = {'titulo': 'Editar Laboratório', 'botao': 'Salvar Alterações'}
+class FabricanteCreate(DonoCreateView):
+    model = Fabricante
+    form_class = FabricanteForm
+    success_url = reverse_lazy('fabricante_listar')
+    extra_context = {'titulo': 'Novo Fabricante', 'botao': 'Criar Fabricante'}
 
 
-class LaboratorioDelete(DonoDeleteView):
-    model = Laboratorio
-    success_url = reverse_lazy('laboratorio_listar')
-    extra_context = {'titulo': 'Excluir Laboratório', 'botao': 'Sim, excluir!'}
+class FabricanteUpdate(DonoUpdateView):
+    model = Fabricante
+    form_class = FabricanteForm
+    success_url = reverse_lazy('fabricante_listar')
+    extra_context = {'titulo': 'Editar Fabricante', 'botao': 'Salvar Alterações'}
 
 
-# ── Distribuidora ────────────────────────────────────────────────────────────
-
-class DistribuidoraList(DonoListView):
-    model = Distribuidora
-    filterset_class = DistribuidoraFilter
-    template_name = 'website/distribuidora.html'
-    context_object_name = 'dists'
+class FabricanteDelete(DonoDeleteView):
+    model = Fabricante
+    success_url = reverse_lazy('fabricante_listar')
+    extra_context = {'titulo': 'Excluir Fabricante', 'botao': 'Sim, excluir!'}
 
 
-class DistribuidoraDetail(DonoDetailView):
-    model = Distribuidora
-    url_base = 'distribuidora'
+# ── Fornecedor ───────────────────────────────────────────────────────────────
+
+class FornecedorList(DonoListView):
+    model = Fornecedor
+    filterset_class = FornecedorFilter
+    template_name = 'website/fornecedor.html'
+    context_object_name = 'forns'
 
 
-class DistribuidoraCreate(DonoCreateView):
-    model = Distribuidora
-    form_class = DistribuidoraForm
-    genero = 'a'
-    success_url = reverse_lazy('distribuidora_listar')
-    extra_context = {'titulo': 'Nova Distribuidora', 'botao': 'Criar Distribuidora'}
+class FornecedorDetail(DonoDetailView):
+    model = Fornecedor
+    url_base = 'fornecedor'
 
 
-class DistribuidoraUpdate(DonoUpdateView):
-    model = Distribuidora
-    form_class = DistribuidoraForm
-    genero = 'a'
-    success_url = reverse_lazy('distribuidora_listar')
-    extra_context = {'titulo': 'Editar Distribuidora', 'botao': 'Salvar Alterações'}
+class FornecedorCreate(DonoCreateView):
+    model = Fornecedor
+    form_class = FornecedorForm
+    success_url = reverse_lazy('fornecedor_listar')
+    extra_context = {'titulo': 'Novo Fornecedor', 'botao': 'Criar Fornecedor'}
 
 
-class DistribuidoraDelete(DonoDeleteView):
-    model = Distribuidora
-    genero = 'a'
-    success_url = reverse_lazy('distribuidora_listar')
-    extra_context = {'titulo': 'Excluir Distribuidora', 'botao': 'Sim, excluir!'}
+class FornecedorUpdate(DonoUpdateView):
+    model = Fornecedor
+    form_class = FornecedorForm
+    success_url = reverse_lazy('fornecedor_listar')
+    extra_context = {'titulo': 'Editar Fornecedor', 'botao': 'Salvar Alterações'}
 
 
-# ── Medicamento ──────────────────────────────────────────────────────────────
+class FornecedorDelete(DonoDeleteView):
+    model = Fornecedor
+    success_url = reverse_lazy('fornecedor_listar')
+    extra_context = {'titulo': 'Excluir Fornecedor', 'botao': 'Sim, excluir!'}
 
-class MedicamentoList(DonoListView):
-    model = Medicamento
-    filterset_class = MedicamentoFilter
-    template_name = 'website/medicamento.html'
-    context_object_name = 'meds'
-    # A tabela mostra o laboratório: sem select_related seria 1 query por linha.
-    relacionados = ('laboratorio', 'distribuidora')
+
+# ── Alimento ─────────────────────────────────────────────────────────────────
+
+class AlimentoList(DonoListView):
+    model = Alimento
+    filterset_class = AlimentoFilter
+    template_name = 'website/alimento.html'
+    context_object_name = 'alimentos'
+    # A tabela mostra o fabricante: sem select_related seria 1 query por linha.
+    relacionados = ('fabricante', 'fornecedor')
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['hoje'] = timezone.localdate()
+        ctx['dias_a_vencer'] = DIAS_A_VENCER
         return ctx
 
 
-class MedicamentoDetail(DonoDetailView):
-    model = Medicamento
-    url_base = 'medicamento'
-    relacionados = ('laboratorio', 'distribuidora', 'cadastrado_por')
+class AlimentoDetail(DonoDetailView):
+    model = Alimento
+    url_base = 'alimento'
+    relacionados = ('fabricante', 'fornecedor', 'cadastrado_por')
 
 
-class MedicamentoCreate(DonoCreateView):
-    model = Medicamento
-    form_class = MedicamentoForm
-    success_url = reverse_lazy('medicamento_listar')
-    extra_context = {'titulo': 'Novo Medicamento', 'botao': 'Criar Medicamento', 'largura': 8}
+class AlimentoCreate(DonoCreateView):
+    model = Alimento
+    form_class = AlimentoForm
+    success_url = reverse_lazy('alimento_listar')
+    extra_context = {'titulo': 'Novo Alimento', 'botao': 'Criar Alimento', 'largura': 8}
 
 
-class MedicamentoUpdate(DonoUpdateView):
-    model = Medicamento
-    form_class = MedicamentoForm
-    success_url = reverse_lazy('medicamento_listar')
-    extra_context = {'titulo': 'Editar Medicamento', 'botao': 'Salvar Alterações', 'largura': 8}
+class AlimentoUpdate(DonoUpdateView):
+    model = Alimento
+    form_class = AlimentoForm
+    success_url = reverse_lazy('alimento_listar')
+    extra_context = {'titulo': 'Editar Alimento', 'botao': 'Salvar Alterações', 'largura': 8}
 
 
-class MedicamentoDelete(DonoDeleteView):
-    model = Medicamento
-    success_url = reverse_lazy('medicamento_listar')
-    extra_context = {'titulo': 'Excluir Medicamento', 'botao': 'Sim, excluir!'}
+class AlimentoDelete(DonoDeleteView):
+    model = Alimento
+    success_url = reverse_lazy('alimento_listar')
+    extra_context = {'titulo': 'Excluir Alimento', 'botao': 'Sim, excluir!'}
 
 
-# ── Produto Diverso ──────────────────────────────────────────────────────────
+# ── Produto Diverso (embalagens, descartáveis, limpeza) ──────────────────────
 
 class ProdutoDiversoList(DonoListView):
     model = ProdutoDiverso
@@ -312,43 +309,40 @@ class ProdutoDiversoDelete(DonoDeleteView):
     extra_context = {'titulo': 'Excluir Produto', 'botao': 'Sim, excluir!'}
 
 
-# ── Farmácias ────────────────────────────────────────────────────────────────
+# ── Centros de Distribuição ──────────────────────────────────────────────────
 
-class FarmaciaList(DonoListView):
-    model = Farmacia
-    filterset_class = FarmaciaFilter
-    template_name = 'website/farmacia.html'
-    context_object_name = 'farmacias'
+class CentroList(DonoListView):
+    model = CentroDistribuicao
+    filterset_class = CentroDistribuicaoFilter
+    template_name = 'website/centro.html'
+    context_object_name = 'centros'
     relacionados = ('grupo',)
 
 
-class FarmaciaDetail(DonoDetailView):
-    model = Farmacia
-    url_base = 'farmacia'
+class CentroDetail(DonoDetailView):
+    model = CentroDistribuicao
+    url_base = 'centro'
     relacionados = ('grupo', 'cadastrado_por')
 
 
-class FarmaciaCreate(DonoCreateView):
-    model = Farmacia
-    form_class = FarmaciaForm
-    genero = 'a'
-    success_url = reverse_lazy('farmacia_listar')
-    extra_context = {'titulo': 'Nova Farmácia', 'botao': 'Criar Farmácia'}
+class CentroCreate(DonoCreateView):
+    model = CentroDistribuicao
+    form_class = CentroDistribuicaoForm
+    success_url = reverse_lazy('centro_listar')
+    extra_context = {'titulo': 'Novo Centro de Distribuição', 'botao': 'Criar Centro'}
 
 
-class FarmaciaUpdate(DonoUpdateView):
-    model = Farmacia
-    form_class = FarmaciaForm
-    genero = 'a'
-    success_url = reverse_lazy('farmacia_listar')
-    extra_context = {'titulo': 'Editar Farmácia', 'botao': 'Salvar Alterações'}
+class CentroUpdate(DonoUpdateView):
+    model = CentroDistribuicao
+    form_class = CentroDistribuicaoForm
+    success_url = reverse_lazy('centro_listar')
+    extra_context = {'titulo': 'Editar Centro de Distribuição', 'botao': 'Salvar Alterações'}
 
 
-class FarmaciaDelete(DonoDeleteView):
-    model = Farmacia
-    genero = 'a'
-    success_url = reverse_lazy('farmacia_listar')
-    extra_context = {'titulo': 'Excluir Farmácia', 'botao': 'Sim, excluir!'}
+class CentroDelete(DonoDeleteView):
+    model = CentroDistribuicao
+    success_url = reverse_lazy('centro_listar')
+    extra_context = {'titulo': 'Excluir Centro de Distribuição', 'botao': 'Sim, excluir!'}
 
 
 # ── Usuários (somente gerentes) ──────────────────────────────────────────────
@@ -418,8 +412,7 @@ class GrupoList(AdminRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        # annotate: o template mostrava g.user_set.count (1 COUNT por linha,
-        # visto como "queries repetidas" na Debug Toolbar). Agora é 1 query só.
+        # annotate: 1 query só, em vez de 1 COUNT por linha (g.user_set.count).
         return Group.objects.annotate(num_membros=Count('user')).order_by('name')
 
 
@@ -458,5 +451,7 @@ class GrupoDelete(AdminRequiredMixin, MensagemCrudMixin, DeleteView):
         try:
             return super().form_valid(form)
         except ProtectedError:
-            messages.error(self.request, f'Não foi possível excluir "{self.object}": há farmácias ligadas a ele.')
+            messages.error(
+                self.request,
+                f'Não foi possível excluir "{self.object}": há centros de distribuição ligados a ele.')
             return redirect(self.success_url)
