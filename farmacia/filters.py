@@ -1,6 +1,6 @@
 """FilterSets (django-filter) das listagens.
 
-As opções de chave estrangeira (ex.: laboratório) mostram só os registros do
+As opções de chave estrangeira (ex.: fabricante) mostram só os registros do
 usuário logado: o ``queryset`` é uma função que recebe o ``request``.
 """
 from datetime import timedelta
@@ -9,11 +9,11 @@ import django_filters
 from django import forms
 from django.utils import timezone
 
-from .models import Distribuidora, Farmacia, Laboratorio, Medicamento, ProdutoDiverso
+from .models import Alimento, CentroDistribuicao, Fabricante, Fornecedor, ProdutoDiverso
 
 SIM_NAO = forms.Select(choices=[('', 'Todos'), ('true', 'Sim'), ('false', 'Não')])
 ATIVO = forms.Select(choices=[('', 'Todos'), ('true', 'Ativo'), ('false', 'Inativo')])
-DIAS_A_VENCER = 30
+DIAS_A_VENCER = 15  # alimentos vencem mais rápido que remédios
 
 
 def _do_usuario(modelo):
@@ -24,21 +24,23 @@ def _do_usuario(modelo):
     return queryset
 
 
-class MedicamentoFilter(django_filters.FilterSet):
+class AlimentoFilter(django_filters.FilterSet):
     nome = django_filters.CharFilter(lookup_expr='icontains', label='Nome contém')
     lote = django_filters.CharFilter(lookup_expr='icontains', label='Lote')
-    laboratorio = django_filters.ModelChoiceFilter(
-        queryset=_do_usuario(Laboratorio), label='Laboratório', empty_label='Todos')
-    distribuidora = django_filters.ModelChoiceFilter(
-        queryset=_do_usuario(Distribuidora), label='Distribuidora', empty_label='Todas')
-    controlado = django_filters.BooleanFilter(label='Controlado', widget=SIM_NAO)
+    categoria = django_filters.ChoiceFilter(
+        choices=Alimento.Categoria.choices, label='Categoria', empty_label='Todas')
+    fabricante = django_filters.ModelChoiceFilter(
+        queryset=_do_usuario(Fabricante), label='Fabricante', empty_label='Todos')
+    fornecedor = django_filters.ModelChoiceFilter(
+        queryset=_do_usuario(Fornecedor), label='Fornecedor', empty_label='Todos')
+    refrigerado = django_filters.BooleanFilter(label='Refrigerado', widget=SIM_NAO)
     situacao = django_filters.ChoiceFilter(
         label='Validade', method='filtrar_situacao', empty_label='Todas',
         choices=[('vencido', 'Vencido'), ('a_vencer', f'Vence em {DIAS_A_VENCER} dias'), ('valido', 'No prazo')],
     )
 
     class Meta:
-        model = Medicamento
+        model = Alimento
         fields = []
 
     def filtrar_situacao(self, queryset, name, value):
@@ -65,30 +67,30 @@ class ProdutoDiversoFilter(django_filters.FilterSet):
         fields = []
 
 
-class LaboratorioFilter(django_filters.FilterSet):
+class FabricanteFilter(django_filters.FilterSet):
     nome = django_filters.CharFilter(lookup_expr='icontains', label='Nome contém')
     ativo = django_filters.BooleanFilter(label='Status', widget=ATIVO)
 
     class Meta:
-        model = Laboratorio
+        model = Fabricante
         fields = []
 
 
-class DistribuidoraFilter(django_filters.FilterSet):
+class FornecedorFilter(django_filters.FilterSet):
     nome = django_filters.CharFilter(lookup_expr='icontains', label='Nome contém')
     cnpj = django_filters.CharFilter(lookup_expr='icontains', label='CNPJ')
     ativo = django_filters.BooleanFilter(label='Status', widget=ATIVO)
 
     class Meta:
-        model = Distribuidora
+        model = Fornecedor
         fields = []
 
 
-class FarmaciaFilter(django_filters.FilterSet):
-    nome_proprietario = django_filters.CharFilter(lookup_expr='icontains', label='Proprietário')
+class CentroDistribuicaoFilter(django_filters.FilterSet):
+    responsavel = django_filters.CharFilter(lookup_expr='icontains', label='Responsável')
     cidade = django_filters.CharFilter(lookup_expr='icontains', label='Cidade')
     estado = django_filters.CharFilter(lookup_expr='iexact', label='UF')
 
     class Meta:
-        model = Farmacia
+        model = CentroDistribuicao
         fields = []
