@@ -1,7 +1,7 @@
-"""Quem é administrador do PharmaSys e o mixin das áreas restritas.
+"""Quem é administrador do sistema e o mixin das áreas restritas.
 
-Uma regra só, usada pelas views de Usuários/Grupos, pelas telas de gestão da
-IA e pelo menu (context processor ``permissoes``).
+Uma regra só, usada pelas views de Usuários/Grupos e pelo menu
+(context processor ``permissoes``).
 """
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
