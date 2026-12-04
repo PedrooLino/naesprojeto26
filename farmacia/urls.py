@@ -1,27 +1,27 @@
 from django.urls import path
+
 from . import views
-from .views import dashboard
 
 urlpatterns = [
-    path("", dashboard, name="dashboard"),
+    path("", views.dashboard, name="dashboard"),
 
-    path("laboratorio/",                  views.LaboratorioList.as_view(),   name="laboratorio_listar"),
-    path("laboratorio/novo/",             views.LaboratorioCreate.as_view(), name="laboratorio_novo"),
-    path("laboratorio/<int:pk>/editar/",  views.LaboratorioUpdate.as_view(), name="laboratorio_editar"),
-    path("laboratorio/<int:pk>/excluir/", views.LaboratorioDelete.as_view(), name="laboratorio_excluir"),
-    path("laboratorio/<int:pk>/",         views.LaboratorioDetail.as_view(), name="laboratorio_detalhe"),
+    path("fabricante/",                  views.FabricanteList.as_view(),   name="fabricante_listar"),
+    path("fabricante/novo/",             views.FabricanteCreate.as_view(), name="fabricante_novo"),
+    path("fabricante/<int:pk>/editar/",  views.FabricanteUpdate.as_view(), name="fabricante_editar"),
+    path("fabricante/<int:pk>/excluir/", views.FabricanteDelete.as_view(), name="fabricante_excluir"),
+    path("fabricante/<int:pk>/",         views.FabricanteDetail.as_view(), name="fabricante_detalhe"),
 
-    path("distribuidora/",                  views.DistribuidoraList.as_view(),   name="distribuidora_listar"),
-    path("distribuidora/novo/",             views.DistribuidoraCreate.as_view(), name="distribuidora_novo"),
-    path("distribuidora/<int:pk>/editar/",  views.DistribuidoraUpdate.as_view(), name="distribuidora_editar"),
-    path("distribuidora/<int:pk>/excluir/", views.DistribuidoraDelete.as_view(), name="distribuidora_excluir"),
-    path("distribuidora/<int:pk>/",         views.DistribuidoraDetail.as_view(), name="distribuidora_detalhe"),
+    path("fornecedor/",                  views.FornecedorList.as_view(),   name="fornecedor_listar"),
+    path("fornecedor/novo/",             views.FornecedorCreate.as_view(), name="fornecedor_novo"),
+    path("fornecedor/<int:pk>/editar/",  views.FornecedorUpdate.as_view(), name="fornecedor_editar"),
+    path("fornecedor/<int:pk>/excluir/", views.FornecedorDelete.as_view(), name="fornecedor_excluir"),
+    path("fornecedor/<int:pk>/",         views.FornecedorDetail.as_view(), name="fornecedor_detalhe"),
 
-    path("medicamento/",                  views.MedicamentoList.as_view(),   name="medicamento_listar"),
-    path("medicamento/novo/",             views.MedicamentoCreate.as_view(), name="medicamento_novo"),
-    path("medicamento/<int:pk>/editar/",  views.MedicamentoUpdate.as_view(), name="medicamento_editar"),
-    path("medicamento/<int:pk>/excluir/", views.MedicamentoDelete.as_view(), name="medicamento_excluir"),
-    path("medicamento/<int:pk>/",         views.MedicamentoDetail.as_view(), name="medicamento_detalhe"),
+    path("alimento/",                  views.AlimentoList.as_view(),   name="alimento_listar"),
+    path("alimento/novo/",             views.AlimentoCreate.as_view(), name="alimento_novo"),
+    path("alimento/<int:pk>/editar/",  views.AlimentoUpdate.as_view(), name="alimento_editar"),
+    path("alimento/<int:pk>/excluir/", views.AlimentoDelete.as_view(), name="alimento_excluir"),
+    path("alimento/<int:pk>/",         views.AlimentoDetail.as_view(), name="alimento_detalhe"),
 
     path("produto/",                  views.ProdutoDiversoList.as_view(),   name="produto_listar"),
     path("produto/novo/",             views.ProdutoDiversoCreate.as_view(), name="produto_novo"),
@@ -29,17 +29,17 @@ urlpatterns = [
     path("produto/<int:pk>/excluir/", views.ProdutoDiversoDelete.as_view(), name="produto_excluir"),
     path("produto/<int:pk>/",         views.ProdutoDiversoDetail.as_view(), name="produto_detalhe"),
 
+    path("centro/",                  views.CentroList.as_view(),   name="centro_listar"),
+    path("centro/novo/",             views.CentroCreate.as_view(), name="centro_novo"),
+    path("centro/<int:pk>/editar/",  views.CentroUpdate.as_view(), name="centro_editar"),
+    path("centro/<int:pk>/excluir/", views.CentroDelete.as_view(), name="centro_excluir"),
+    path("centro/<int:pk>/",         views.CentroDetail.as_view(), name="centro_detalhe"),
+
     path("usuario/",                  views.UsuarioList.as_view(),   name="usuario_listar"),
     path("usuario/novo/",             views.UsuarioCreate.as_view(), name="usuario_novo"),
     path("usuario/<int:pk>/editar/",  views.UsuarioUpdate.as_view(), name="usuario_editar"),
     path("usuario/<int:pk>/excluir/", views.UsuarioDelete.as_view(), name="usuario_excluir"),
     path("usuario/<int:pk>/",         views.UsuarioDetail.as_view(), name="usuario_detalhe"),
-
-    path("farmacia/",                  views.FarmaciaList.as_view(),   name="farmacia_listar"),
-    path("farmacia/novo/",             views.FarmaciaCreate.as_view(), name="farmacia_novo"),
-    path("farmacia/<int:pk>/editar/",  views.FarmaciaUpdate.as_view(), name="farmacia_editar"),
-    path("farmacia/<int:pk>/excluir/", views.FarmaciaDelete.as_view(), name="farmacia_excluir"),
-    path("farmacia/<int:pk>/",         views.FarmaciaDetail.as_view(), name="farmacia_detalhe"),
 
     path("grupo/",                  views.GrupoList.as_view(),   name="grupo_listar"),
     path("grupo/novo/",             views.GrupoCreate.as_view(), name="grupo_novo"),
