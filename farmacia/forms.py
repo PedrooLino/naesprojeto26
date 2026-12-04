@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import Group, User
 
-from .models import Distribuidora, Farmacia, Laboratorio, Medicamento, ProdutoDiverso
+from .models import Alimento, CentroDistribuicao, Fabricante, Fornecedor, ProdutoDiverso
 
 FIELD_CLASS = {"class": "form-control"}
 CHECK_CLASS = {"class": "form-check-input"}
@@ -14,7 +14,7 @@ UF_ATTRS = {"class": "form-control mascara-uf", "placeholder": "UF"}
 class FormDoUsuario(forms.ModelForm):
     """ModelForm que recebe o usuário logado (``usuario=``) e limita as
     chaves estrangeiras aos registros DELE: ninguém escolhe — nem enxerga —
-    o laboratório ou a distribuidora de outra pessoa."""
+    o fabricante ou o fornecedor de outra pessoa."""
 
     campos_do_usuario = ()
 
@@ -29,9 +29,9 @@ class FormDoUsuario(forms.ModelForm):
                 )
 
 
-class LaboratorioForm(FormDoUsuario):
+class FabricanteForm(FormDoUsuario):
     class Meta:
-        model = Laboratorio
+        model = Fabricante
         fields = ["nome", "ativo"]
         widgets = {
             "nome": forms.TextInput(attrs=FIELD_CLASS),
@@ -39,9 +39,9 @@ class LaboratorioForm(FormDoUsuario):
         }
 
 
-class DistribuidoraForm(FormDoUsuario):
+class FornecedorForm(FormDoUsuario):
     class Meta:
-        model = Distribuidora
+        model = Fornecedor
         fields = ["nome", "cnpj", "ativo"]
         widgets = {
             "nome": forms.TextInput(attrs=FIELD_CLASS),
@@ -50,20 +50,24 @@ class DistribuidoraForm(FormDoUsuario):
         }
 
 
-class MedicamentoForm(FormDoUsuario):
-    campos_do_usuario = ("laboratorio", "distribuidora")
+class AlimentoForm(FormDoUsuario):
+    campos_do_usuario = ("fabricante", "fornecedor")
 
     class Meta:
-        model = Medicamento
-        fields = ["nome", "lote", "quantidade", "data_validade", "controlado", "laboratorio", "distribuidora"]
+        model = Alimento
+        fields = ["nome", "categoria", "lote", "quantidade", "unidade", "preco",
+                  "data_validade", "refrigerado", "fabricante", "fornecedor"]
         widgets = {
             "nome":          forms.TextInput(attrs=FIELD_CLASS),
+            "categoria":     forms.Select(attrs=FIELD_CLASS),
             "lote":          forms.TextInput(attrs=FIELD_CLASS),
             "quantidade":    forms.NumberInput(attrs={**FIELD_CLASS, "min": 0}),
+            "unidade":       forms.Select(attrs=FIELD_CLASS),
+            "preco":         forms.NumberInput(attrs={**FIELD_CLASS, "min": 0, "step": "0.01"}),
             "data_validade": forms.DateInput(attrs={**FIELD_CLASS, "type": "date"}, format="%Y-%m-%d"),
-            "controlado":    forms.CheckboxInput(attrs=CHECK_CLASS),
-            "laboratorio":   forms.Select(attrs=FIELD_CLASS),
-            "distribuidora": forms.Select(attrs=FIELD_CLASS),
+            "refrigerado":   forms.CheckboxInput(attrs=CHECK_CLASS),
+            "fabricante":    forms.Select(attrs=FIELD_CLASS),
+            "fornecedor":    forms.Select(attrs=FIELD_CLASS),
         }
 
 
@@ -80,12 +84,12 @@ class ProdutoDiversoForm(FormDoUsuario):
         }
 
 
-class FarmaciaForm(FormDoUsuario):
+class CentroDistribuicaoForm(FormDoUsuario):
     class Meta:
-        model = Farmacia
-        fields = ["nome_proprietario", "cidade", "estado", "cnpj", "endereco", "grupo"]
+        model = CentroDistribuicao
+        fields = ["responsavel", "cidade", "estado", "cnpj", "endereco", "grupo"]
         widgets = {
-            "nome_proprietario": forms.TextInput(attrs=FIELD_CLASS),
+            "responsavel": forms.TextInput(attrs=FIELD_CLASS),
             "cidade": forms.TextInput(attrs=FIELD_CLASS),
             "estado": forms.TextInput(attrs={**UF_ATTRS, "maxlength": 2}),
             "cnpj": forms.TextInput(attrs=CNPJ_ATTRS),
