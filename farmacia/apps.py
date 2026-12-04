@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class FarmaciaConfig(AppConfig):
+class DistribuidoraConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'farmacia'
+    name = 'distribuidora'
